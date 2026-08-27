@@ -1,0 +1,68 @@
+{
+  "slug": "sample-plumbing-logan",
+  "place_id": "ChIJexample000000000000000",
+  "status": "draft",
+  "template": "trade",
+  "theme": { "primary": "#0e5a8a", "accent": "#f4a300" },
+  "business": {
+    "name": "Sunnystate Plumbing Services Pty Ltd",
+    "phone": "0406 398 769",
+    "address": "Maranoa Dr, Logan Village QLD 4207",
+    "suburb": "Logan Village",
+    "state": "QLD",
+    "postcode": "4207",
+    "niche": "plumber",
+    "category": "plumber",
+    "rating": 5,
+    "review_count": 5,
+    "maps_url": "https://maps.google.com/?cid=12345678901234567890",
+    "current_website": "",
+    "hours": [
+      "Monday: 7:00 AM – 5:00 PM",
+      "Tuesday: 7:00 AM – 5:00 PM",
+      "Wednesday: 7:00 AM – 5:00 PM",
+      "Thursday: 7:00 AM – 5:00 PM",
+      "Friday: 7:00 AM – 5:00 PM",
+      "Saturday: 8:00 AM – 12:00 PM",
+      "Sunday: Closed"
+    ]
+  },
+  "copy": {
+    "tagline": "Local plumbers you can actually rely on",
+    "hero_headline": "Logan Village's trusted local plumber",
+    "hero_sub": "Fast, tidy, upfront-priced plumbing for homes and businesses across Logan Village and the surrounding suburbs. No call-out surprises, no mess left behind.",
+    "cta_primary": "Call for a quote",
+    "about_heading": "Plumbing done right, the first time",
+    "about_body": "Sunnystate Plumbing Services has been keeping local homes and businesses running smoothly for years. We're a small, dedicated team who genuinely care about doing the job properly — not just showing up and leaving.\n\nWhether it's a burst pipe at 7am or a bathroom renovation you've been planning for months, we turn up on time, explain what's going on in plain English, and quote you a fair price before we start.",
+    "services": [
+      { "name": "Blocked Drains", "blurb": "Fast, reliable clearing of blocked drains and sewers using modern equipment — no guesswork." },
+      { "name": "Hot Water Systems", "blurb": "Repairs, replacements and installations for gas, electric and solar hot water systems." },
+      { "name": "Leak Detection & Repair", "blurb": "Pinpoint accurate leak detection so we fix the actual problem, not just the symptom." },
+      { "name": "Bathroom Renovations", "blurb": "Full plumbing for bathroom renos, from rough-in to fit-off, done to code." },
+      { "name": "Gas Fitting", "blurb": "Licensed gas fitting for stoves, heaters and hot water — safe, compliant, tested." },
+      { "name": "Emergency Plumbing", "blurb": "Burst pipe or overflowing toilet? We offer fast response for urgent plumbing issues." }
+    ],
+    "why_us": [
+      { "title": "Upfront pricing", "body": "You'll know the cost before we start — no surprise call-out fees or hidden extras." },
+      { "title": "Local & reliable", "body": "Based right here in Logan Village, we know the area and turn up when we say we will." },
+      { "title": "Tidy workmanship", "body": "We treat your home with respect and leave every job site clean and tidy." }
+    ],
+    "testimonials": [
+      { "quote": "Called them out for a burst pipe on a Sunday and they had someone here within the hour. Absolute lifesavers.", "author": "Sarah M.", "rating": 5 },
+      { "quote": "Really upfront about pricing and did a great job on our hot water system replacement. Highly recommend.", "author": "David T.", "rating": 5 },
+      { "quote": "Professional, tidy, and didn't try to upsell me on anything I didn't need. Will use again.", "author": "Priya K.", "rating": 5 }
+    ],
+    "service_areas": ["Logan Village", "Jimboomba", "Yarrabilba", "Beenleigh", "Park Ridge", "Waterford", "Cedar Vale"],
+    "faq": [
+      { "q": "Do you charge a call-out fee?", "a": "We quote every job upfront before we start, so you'll always know the total cost with no surprises." },
+      { "q": "Are you licensed and insured?", "a": "Yes — all our plumbers are fully licensed and we carry comprehensive insurance for your peace of mind." },
+      { "q": "Do you offer emergency plumbing?", "a": "Yes, we offer fast response for urgent issues like burst pipes and blocked drains." },
+      { "q": "What areas do you service?", "a": "We service Logan Village and surrounding suburbs including Jimboomba, Yarrabilba, Beenleigh and Park Ridge." }
+    ],
+    "meta_title": "Sunnystate Plumbing Services | Logan Village Plumber",
+    "meta_description": "Local, licensed plumber in Logan Village QLD. Blocked drains, hot water, leak detection & emergency plumbing. Call for a fast, upfront quote."
+  },
+  "audit": { "bucket": "no_website", "score": 100, "reasons": "no website" },
+  "agency": { "name": "Netdevtech", "url": "https://netdevtech.io", "email": "hello@netdevtech.io" },
+  "generated_at": "2026-08-26T10:00:00Z"
+}

@@ -47,6 +47,8 @@ export interface DemoCopy {
   cta_primary: string;
   about_heading: string;
   about_body: string;
+  services_intro?: string;
+  trust_points?: string[];
   services: DemoService[];
   why_us: DemoWhyUs[];
   testimonials: DemoTestimonial[];

@@ -34,7 +34,7 @@ export function Hero({
               className="h-4 w-4 fill-current"
               style={{ color: "var(--accent)" }}
             />
-            {business.rating} · {business.review_count} Google reviews
+            {business.rating.toFixed(1)} · {business.review_count} Google reviews
           </motion.a>
         )}
 

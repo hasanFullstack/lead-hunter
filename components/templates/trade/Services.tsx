@@ -12,14 +12,14 @@ export function Services({ copy }: { copy: DemoCopy }) {
           What we do
         </h2>
         <p className="mt-3 text-neutral-500">
-          A full range of {copy.services.length > 1 ? "services" : "service"}{" "}
-          to keep your property running smoothly.
+          {copy.services_intro ??
+            `A full range of ${copy.services.length > 1 ? "services" : "service"} to keep your property running smoothly.`}
         </p>
       </div>
 
       <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {copy.services.slice(0, 6).map((service, i) => {
-          const Icon = getServiceIcon(service.name, service.blurb);
+          const Icon = getServiceIcon(service.name);
           return (
             <AnimatedItem
               key={service.name}

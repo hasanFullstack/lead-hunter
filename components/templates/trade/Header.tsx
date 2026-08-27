@@ -8,7 +8,6 @@ import { telHref } from "./utils";
 const NAV_LINKS = [
   { label: "Services", href: "#services" },
   { label: "About", href: "#about" },
-  { label: "Reviews", href: "#reviews" },
   { label: "Areas", href: "#areas" },
   { label: "FAQ", href: "#faq" },
 ];
@@ -24,6 +23,9 @@ function initials(name: string): string {
 
 export function Header({ business }: { business: DemoBusiness }) {
   const [open, setOpen] = useState(false);
+  const navLinks = business.review_count > 0
+    ? [NAV_LINKS[0], NAV_LINKS[1], { label: "Reviews", href: "#reviews" }, ...NAV_LINKS.slice(2)]
+    : NAV_LINKS;
 
   return (
     <header className="sticky top-[41px] z-40 w-full border-b border-neutral-100 bg-white/90 backdrop-blur sm:top-[37px]">
@@ -41,7 +43,7 @@ export function Header({ business }: { business: DemoBusiness }) {
         </a>
 
         <nav className="hidden items-center gap-7 md:flex">
-          {NAV_LINKS.map((link) => (
+          {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
@@ -82,7 +84,7 @@ export function Header({ business }: { business: DemoBusiness }) {
 
       {open && (
         <nav className="flex flex-col gap-1 border-t border-neutral-100 bg-white px-4 py-3 md:hidden">
-          {NAV_LINKS.map((link) => (
+          {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}

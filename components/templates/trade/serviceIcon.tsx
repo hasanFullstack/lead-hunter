@@ -1,5 +1,12 @@
 import {
   Wrench,
+  Fence,
+  DoorOpen,
+  Waves,
+  TreePine,
+  Layers,
+  Square,
+  Grid3X3,
   Droplets,
   Flame,
   Zap,
@@ -8,34 +15,36 @@ import {
   Trees,
   Home,
   ShieldCheck,
-  Sparkles,
+  SprayCan,
+  Wind,
+  Brush,
   type LucideIcon,
 } from "lucide-react";
 
 const KEYWORD_MAP: Array<{ icon: LucideIcon; keywords: string[] }> = [
-  {
-    icon: Droplets,
-    keywords: ["drain", "water", "leak", "pipe", "plumb", "tap", "toilet"],
-  },
-  { icon: Flame, keywords: ["gas", "heater", "hot water", "heating"] },
-  { icon: Zap, keywords: ["electric", "wiring", "power", "switchboard"] },
-  {
-    icon: Hammer,
-    keywords: ["renovation", "reno", "build", "construction", "carpentry", "fit-off", "fitout"],
-  },
+  { icon: Fence, keywords: ["fence", "fencing"] },
+  { icon: DoorOpen, keywords: ["gate"] },
+  { icon: Hammer, keywords: ["repair"] },
+  { icon: ShieldCheck, keywords: ["security"] },
+  { icon: Waves, keywords: ["pool"] },
+  { icon: TreePine, keywords: ["timber", "wood"] },
+  { icon: Layers, keywords: ["colorbond", "steel"] },
+  { icon: Square, keywords: ["concrete", "driveway", "slab"] },
   { icon: Paintbrush, keywords: ["paint"] },
-  { icon: Trees, keywords: ["tree", "garden", "lawn", "landscap"] },
-  { icon: Home, keywords: ["roof", "house", "home"] },
-  {
-    icon: ShieldCheck,
-    keywords: ["safety", "insured", "licensed", "compliance", "inspection", "test"],
-  },
-  { icon: Sparkles, keywords: ["clean", "tidy", "detail"] },
+  { icon: Grid3X3, keywords: ["tile", "tiling"] },
+  { icon: Trees, keywords: ["garden", "lawn", "landscap"] },
+  { icon: Home, keywords: ["roof", "gutter"] },
+  { icon: Droplets, keywords: ["plumb", "drain", "water"] },
+  { icon: Flame, keywords: ["gas", "hot water"] },
+  { icon: Zap, keywords: ["electric", "light", "power"] },
+  { icon: SprayCan, keywords: ["clean", "pressure"] },
+  { icon: Wind, keywords: ["aircon", "cooling"] },
+  { icon: Brush, keywords: ["plaster", "render"] },
 ];
 
-/** Picks a lucide icon for a service based on keywords in its name/blurb. */
-export function getServiceIcon(name: string, blurb = ""): LucideIcon {
-  const haystack = `${name} ${blurb}`.toLowerCase();
+/** Picks a lucide icon for a service based on keywords in its name. */
+export function getServiceIcon(name: string): LucideIcon {
+  const haystack = name.toLowerCase();
   for (const entry of KEYWORD_MAP) {
     if (entry.keywords.some((kw) => haystack.includes(kw))) {
       return entry.icon;

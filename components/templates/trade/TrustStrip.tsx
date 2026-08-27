@@ -1,4 +1,4 @@
-import { Clock, DollarSign, ShieldCheck, Sparkles, type LucideIcon } from "lucide-react";
+import { Clock, DollarSign, FileText, MapPin, ShieldCheck, Sparkles, type LucideIcon } from "lucide-react";
 import type { DemoBusiness, DemoCopy } from "@/lib/types";
 import { AnimatedItem } from "@/components/AnimatedSection";
 
@@ -18,7 +18,7 @@ export function TrustStrip({
     `${copy.about_body} ${copy.why_us.map((w) => w.body).join(" ")}`
   );
 
-  const items: TrustItem[] = [
+  const defaultItems: TrustItem[] = [
     { icon: ShieldCheck, label: `Local to ${business.suburb}` },
     { icon: DollarSign, label: "Free quotes" },
     mentionsLicensed
@@ -26,6 +26,10 @@ export function TrustStrip({
       : { icon: Sparkles, label: "Tidy workmanship" },
     { icon: Clock, label: "Fast response" },
   ];
+  const icons = [MapPin, Sparkles, FileText, Clock] as const;
+  const items = copy.trust_points !== undefined
+    ? copy.trust_points.slice(0, 4).map((label, i) => ({ icon: icons[i], label }))
+    : defaultItems;
 
   return (
     <div className="border-b border-neutral-100 bg-neutral-50">

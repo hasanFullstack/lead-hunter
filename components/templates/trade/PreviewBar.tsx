@@ -34,7 +34,7 @@ export function PreviewBar({
             className="hidden items-center gap-1.5 text-neutral-300 transition hover:text-white sm:inline-flex"
           >
             <Mail className="h-3.5 w-3.5" />
-            Call {agency.name}
+            Email {agency.name}
           </a>
           <a
             href={claimUrl}

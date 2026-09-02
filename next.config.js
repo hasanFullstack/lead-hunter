@@ -12,6 +12,15 @@ const nextConfig = {
           },
         ],
       },
+      {
+        source: "/compare/:slug",
+        headers: [
+          {
+            key: "X-Robots-Tag",
+            value: "noindex, nofollow",
+          },
+        ],
+      },
     ];
   },
 };

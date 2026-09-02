@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ImageOff } from "lucide-react";
+import { BRAND } from "@/lib/brand";
 
 /**
  * A realistic phone-device frame (bezel, notch, drop shadow) around a
@@ -48,15 +49,19 @@ export function PhoneMockup({
     >
       <span
         className={`mb-4 inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide ${
-          tone === "accent" ? "text-neutral-950" : "bg-neutral-200 text-neutral-500"
+          tone === "accent" ? "text-white" : "bg-neutral-200 text-neutral-500"
         }`}
-        style={tone === "accent" ? { backgroundColor: "var(--accent)" } : undefined}
+        style={tone === "accent" ? { backgroundColor: BRAND.primary } : undefined}
       >
         {badge}
       </span>
 
       <div
-        className="relative w-full overflow-hidden rounded-[2.75rem] border-[6px] border-neutral-900 bg-neutral-900 shadow-[0_30px_60px_-24px_rgba(0,0,0,0.4)]"
+        className={`relative w-full overflow-hidden rounded-[2.75rem] border-[6px] bg-neutral-900 ${
+          tone === "accent"
+            ? "border-neutral-900 shadow-[0_35px_70px_-20px_rgba(79,20,238,0.45)]"
+            : "border-neutral-900 shadow-[0_30px_60px_-24px_rgba(0,0,0,0.4)]"
+        }`}
         style={{ aspectRatio: "390 / 844" }}
       >
         {/* notch */}
@@ -73,7 +78,7 @@ export function PhoneMockup({
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-medium underline"
-                  style={{ color: "var(--brand)" }}
+                  style={{ color: BRAND.primary }}
                 >
                   {linkLabel}
                 </a>

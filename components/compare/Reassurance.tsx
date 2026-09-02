@@ -1,5 +1,6 @@
 import { Globe, Mail, Zap } from "lucide-react";
 import { AnimatedItem, AnimatedSection } from "@/components/AnimatedSection";
+import { BRAND } from "@/lib/brand";
 
 export function Reassurance({ currentWebsite }: { currentWebsite: string }) {
   const points = [
@@ -17,8 +18,11 @@ export function Reassurance({ currentWebsite }: { currentWebsite: string }) {
             delay={i * 0.05}
             className="flex flex-col items-center gap-3 rounded-2xl bg-white p-6 text-center shadow-card"
           >
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-neutral-100">
-              <p.icon className="h-5 w-5" style={{ color: "var(--brand)" }} />
+            <span
+              className="flex h-11 w-11 items-center justify-center rounded-full"
+              style={{ backgroundColor: `${BRAND.primary}14` }}
+            >
+              <p.icon className="h-5 w-5" style={{ color: BRAND.primary }} />
             </span>
             <div>
               <p className="text-sm font-semibold text-neutral-900">{p.title}</p>

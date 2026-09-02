@@ -21,14 +21,18 @@ function initials(name: string): string {
     .toUpperCase();
 }
 
-export function Header({ business }: { business: DemoBusiness }) {
+export function Header({ business, bare }: { business: DemoBusiness; bare?: boolean }) {
   const [open, setOpen] = useState(false);
   const navLinks = business.review_count > 0
     ? [NAV_LINKS[0], NAV_LINKS[1], { label: "Reviews", href: "#reviews" }, ...NAV_LINKS.slice(2)]
     : NAV_LINKS;
 
   return (
-    <header className="sticky top-[41px] z-40 w-full border-b border-neutral-100 bg-white/90 backdrop-blur sm:top-[37px]">
+    <header
+      className={`sticky z-40 w-full border-b border-neutral-100 bg-white/90 backdrop-blur ${
+        bare ? "top-0" : "top-[41px] sm:top-[37px]"
+      }`}
+    >
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <a href="#top" className="flex items-center gap-2.5">
           <span

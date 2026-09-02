@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getDemo } from "@/lib/demo";
-import { getSiteBaseUrl } from "@/lib/site";
+import { getSiteBaseUrl, isUrlReachable } from "@/lib/site";
 import { ComparePage } from "@/components/compare/ComparePage";
 
 interface PageProps {
@@ -40,6 +40,13 @@ export default async function ComparePageRoute({ params }: PageProps) {
   }
 
   const siteBaseUrl = getSiteBaseUrl();
+  const currentWebsiteReachable = await isUrlReachable(demo.business.current_website);
 
-  return <ComparePage demo={demo} siteBaseUrl={siteBaseUrl} />;
+  return (
+    <ComparePage
+      demo={demo}
+      siteBaseUrl={siteBaseUrl}
+      currentWebsiteReachable={currentWebsiteReachable}
+    />
+  );
 }

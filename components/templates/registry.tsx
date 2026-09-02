@@ -7,7 +7,7 @@ import { TradeTemplate } from "./trade/TradeTemplate";
  */
 export const TEMPLATE_REGISTRY: Record<
   string,
-  (props: { demo: DemoDocument }) => JSX.Element
+  (props: { demo: DemoDocument; bare?: boolean }) => JSX.Element
 > = {
   trade: TradeTemplate,
 };

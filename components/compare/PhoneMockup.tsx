@@ -1,16 +1,17 @@
-"use client";
-
-import { useState } from "react";
 import { ImageOff } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 
 /**
  * A realistic phone-device frame (bezel, notch, drop shadow) around a
- * thum.io screenshot. Both callers request the same 390:844 aspect ratio
- * (an iPhone 13/14's logical viewport) so the two frames always render at
- * the same height. Shows a grey skeleton while the image loads and a
- * fallback card (linking out to the real page) if thum.io fails or
- * rate-limits, rather than leaving an empty frame.
+ * self-hosted screenshot (baked in by screenshot_demos.py as a data: URI -
+ * see lib/types.ts DemoScreenshots). Both callers request the same 390:844
+ * aspect ratio so the two frames always render at the same height.
+ *
+ * No loading state needed - the image is already embedded in the page's
+ * own HTML, not fetched over the network at view time. `imgSrc` is only
+ * null when the target genuinely couldn't be captured (e.g. the business's
+ * current site is dead), in which case we show a fallback card instead of
+ * an empty frame.
  */
 export function PhoneMockup({
   badge,
@@ -19,23 +20,14 @@ export function PhoneMockup({
   linkHref,
   linkLabel,
   emphasize = false,
-  unreachable = false,
 }: {
   badge: string;
   tone?: "muted" | "accent";
-  imgSrc: string;
+  imgSrc: string | null | undefined;
   linkHref: string;
   linkLabel: string;
   emphasize?: boolean;
-  /** Skip straight to the fallback card - a server-side probe already
-   *  found this target unreachable, so there's no point letting thum.io
-   *  render its own "connection error" placeholder inside our frame. */
-  unreachable?: boolean;
 }) {
-  const [status, setStatus] = useState<"loading" | "loaded" | "error">(
-    unreachable ? "error" : "loading"
-  );
-
   return (
     <div
       // Fixed (not percentage) width: both phones sit in an auto-sized flex
@@ -68,11 +60,19 @@ export function PhoneMockup({
         <div className="pointer-events-none absolute left-1/2 top-0 z-10 h-5 w-24 -translate-x-1/2 rounded-b-2xl bg-neutral-900" />
 
         <div className="absolute inset-0 overflow-hidden rounded-[2.25rem] bg-neutral-100">
-          {status === "error" ? (
+          {imgSrc ? (
+            // eslint-disable-next-line @next/next/no-img-element -- a data: URI baked in
+            // at generation time, not something next/image's remote loader applies to
+            <img
+              src={imgSrc}
+              alt={`Screenshot of the "${badge}" version`}
+              className="h-full w-full object-cover object-top"
+            />
+          ) : (
             <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center">
               <ImageOff className="h-6 w-6 shrink-0 text-neutral-400" />
               <p className="text-xs text-neutral-500">
-                Couldn&apos;t load a screenshot — see{" "}
+                Couldn&apos;t capture a screenshot — see{" "}
                 <a
                   href={linkHref}
                   target="_blank"
@@ -84,24 +84,6 @@ export function PhoneMockup({
                 </a>
               </p>
             </div>
-          ) : (
-            <>
-              {status === "loading" && (
-                <div className="absolute inset-0 animate-pulse-slow bg-neutral-200" />
-              )}
-              {/* eslint-disable-next-line @next/next/no-img-element -- thum.io is a
-                  remote screenshot service, not something next/image can optimise */}
-              <img
-                src={imgSrc}
-                alt={`Screenshot of the "${badge}" version`}
-                loading="lazy"
-                className={`h-full w-full object-cover object-top transition-opacity duration-300 ${
-                  status === "loaded" ? "opacity-100" : "opacity-0"
-                }`}
-                onLoad={() => setStatus("loaded")}
-                onError={() => setStatus("error")}
-              />
-            </>
           )}
         </div>
       </div>

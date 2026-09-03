@@ -70,6 +70,15 @@ export interface DemoAgency {
   email: string;
 }
 
+export interface DemoScreenshots {
+  /** data: URI, or null if the current site couldn't be captured (dead/unreachable). */
+  current: string | null;
+  /** data: URI of the rebuilt demo's own homepage, portrait (390x844) - used on /compare. */
+  rebuilt: string;
+  /** Same page, wide (1100x700) - used as the banner image in outreach emails. */
+  email: string;
+}
+
 export interface DemoDocument {
   slug: string;
   place_id: string;
@@ -81,4 +90,7 @@ export interface DemoDocument {
   audit: DemoAudit;
   agency: DemoAgency;
   generated_at: string;
+  /** Self-hosted (Playwright) screenshots baked in by screenshot_demos.py -
+   *  absent until that's been run for this demo. */
+  screenshots?: DemoScreenshots;
 }

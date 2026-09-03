@@ -8,28 +8,14 @@ import { WhatWeFound } from "./WhatWeFound";
 import { Reassurance } from "./Reassurance";
 import { CompareFooter } from "./CompareFooter";
 
-// A mobile viewport (390x844 — an iPhone 13/14's logical size) rendered at
-// 2x, cropped to exactly one screen's worth of page so both frames land at
-// the same aspect ratio regardless of how long the underlying page is. See
-// https://www.thum.io/docs for param syntax. `wait/2` gives our own
-// framer-motion hero fade-ins (~0.8s, see Hero.tsx) time to settle before
-// the capture, and `noanimate` keeps the response a static PNG.
-const THUM_PARAMS = "viewportWidth/390/width/780/crop/844/wait/2/noanimate";
-
-function screenshotUrl(target: string): string {
-  return `https://image.thum.io/get/${THUM_PARAMS}/${target}`;
-}
-
 export function ComparePage({
   demo,
   siteBaseUrl,
-  currentWebsiteReachable,
 }: {
   demo: DemoDocument;
   siteBaseUrl: string;
-  currentWebsiteReachable: boolean;
 }) {
-  const { business, audit, agency, slug } = demo;
+  const { business, audit, agency, slug, screenshots } = demo;
   const currentWebsite = business.current_website ?? "";
   const previewUrl = `${siteBaseUrl.replace(/\/$/, "")}/${slug}`;
   const claimUrl = `${agency.url.replace(/\/$/, "")}/claim?demo=${encodeURIComponent(slug)}`;
@@ -102,8 +88,7 @@ export function ComparePage({
             <PhoneMockup
               badge="Now"
               tone="muted"
-              unreachable={!currentWebsiteReachable}
-              imgSrc={screenshotUrl(currentWebsite)}
+              imgSrc={screenshots?.current}
               linkHref={currentWebsite}
               linkLabel={currentWebsite.replace(/^https?:\/\//, "")}
             />
@@ -124,7 +109,7 @@ export function ComparePage({
               badge="Rebuilt"
               tone="accent"
               emphasize
-              imgSrc={screenshotUrl(`${previewUrl}?bare=1`)}
+              imgSrc={screenshots?.rebuilt}
               linkHref={previewUrl}
               linkLabel="the live preview"
             />

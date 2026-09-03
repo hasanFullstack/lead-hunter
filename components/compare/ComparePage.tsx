@@ -145,32 +145,46 @@ export function ComparePage({
 
       {currentWebsite && <Reassurance currentWebsite={currentWebsite} />}
 
-      {/* CTA - no pricing here; that's a conversation for the claim page. */}
-      <section className="bg-[#0b0b14] py-16 sm:py-24">
-        <div className="mx-auto flex max-w-[1100px] flex-col items-center gap-3 px-4 text-center">
-          <h2 className="text-[clamp(1.75rem,4vw,2.75rem)] font-extrabold tracking-tight text-white">
-            Ready to make this yours?
-          </h2>
-          <p className="text-neutral-400">We can have it live within days - no pricing surprises, we'll talk it through.</p>
-          <a
-            href={claimUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-6 w-full max-w-sm rounded-full px-8 py-4 text-base font-semibold text-white shadow-lg transition hover:brightness-110 sm:w-auto"
-            style={{ background: `linear-gradient(135deg, ${BRAND.primary}, ${BRAND.primaryLight})` }}
+      {/* CTA - no pricing here; that's a conversation for the claim page.
+          A glowing bordered card (not just more flat dark background) so it
+          reads as its own moment, distinct from the footer right after it. */}
+      <section className="relative overflow-hidden bg-[#0b0b14] py-16 sm:py-24">
+        <div
+          className="pointer-events-none absolute left-1/2 top-0 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-30 blur-[100px]"
+          style={{ backgroundColor: BRAND.primary }}
+        />
+        <div className="relative mx-auto max-w-[700px] px-4">
+          <div
+            className="flex flex-col items-center gap-3 rounded-3xl border px-6 py-12 text-center sm:px-16"
+            style={{
+              borderColor: `${BRAND.primaryLight}33`,
+              background: `linear-gradient(180deg, ${BRAND.primary}14, transparent)`,
+            }}
           >
-            Claim this site
-          </a>
-          {calUrl && (
+            <h2 className="text-[clamp(1.75rem,4vw,2.75rem)] font-extrabold tracking-tight text-white">
+              Ready to make this yours?
+            </h2>
+            <p className="text-neutral-400">We can have it live within days - no pricing surprises, we'll talk it through.</p>
             <a
-              href={calUrl}
+              href={claimUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-2 text-sm font-medium text-neutral-400 underline decoration-2 underline-offset-4 hover:text-white"
+              className="mt-6 w-full max-w-sm rounded-full px-8 py-4 text-base font-semibold text-white shadow-lg transition hover:brightness-110 sm:w-auto"
+              style={{ background: `linear-gradient(135deg, ${BRAND.primary}, ${BRAND.primaryLight})` }}
             >
-              Book a 15-minute call
+              Claim this site
             </a>
-          )}
+            {calUrl && (
+              <a
+                href={calUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 text-sm font-medium text-neutral-400 underline decoration-2 underline-offset-4 hover:text-white"
+              >
+                Book a 15-minute call
+              </a>
+            )}
+          </div>
         </div>
       </section>
 

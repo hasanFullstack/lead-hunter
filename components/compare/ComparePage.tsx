@@ -119,7 +119,7 @@ export function ComparePage({
             </span>
           </div>
 
-          <AnimatedItem delay={0.1} className="flex flex-col items-center gap-5">
+          <AnimatedItem delay={0.1} className="flex flex-col items-center gap-9">
             <PhoneMockup
               badge="Rebuilt"
               tone="accent"

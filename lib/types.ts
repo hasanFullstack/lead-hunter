@@ -126,7 +126,7 @@ export interface RestaurantDoc {
   business: { name: string; cuisine: string; area: string; city: string; timezone: string; current_website: string; whatsapp?: string | null };
   branches?: { name: string; area: string; maps: string; current: boolean }[];
   labels?: DemoLabels;
-  logo: { url: string; source: string } | null;
+  logo: { url: string; source: string; light?: boolean } | null;
   website_photos: string[];
   menu: { source: string; source_url: string | null; is_sample: boolean; categories: MenuCategory[] };
   featured: (MenuItem & { category: string }) | null;

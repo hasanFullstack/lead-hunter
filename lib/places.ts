@@ -61,9 +61,14 @@ async function fetchRaw(placeId: string): Promise<Raw | null> {
       headers: { "X-Goog-Api-Key": process.env.GOOGLE_PLACES_API_KEY!, "X-Goog-FieldMask": FIELDS },
       next: { revalidate: REVALIDATE_S },
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      // shows in Vercel > Logs: 403 = key restriction / API not enabled, 429 = daily cap reached
+      console.warn(`[places] details ${res.status}: ${(await res.text()).slice(0, 300)}`);
+      return null;
+    }
     return (await res.json()) as Raw;
-  } catch {
+  } catch (e) {
+    console.warn(`[places] details request failed: ${(e as Error).message}`);
     return null;
   }
 }
@@ -125,7 +130,10 @@ async function fetchPhotoUri(name: string, width: number): Promise<string | null
       `https://places.googleapis.com/v1/${name}/media?maxWidthPx=${width}&skipHttpRedirect=true&key=${process.env.GOOGLE_PLACES_API_KEY}`,
       { cache: "no-store" },
     );
-    if (!res.ok) return null;
+    if (!res.ok) {
+      console.warn(`[places] photo ${res.status}: ${(await res.text()).slice(0, 300)}`);
+      return null;
+    }
     const j = (await res.json()) as { photoUri?: string };
     return j.photoUri || null;
   } catch {

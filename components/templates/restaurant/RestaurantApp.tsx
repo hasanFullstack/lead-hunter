@@ -63,11 +63,12 @@ function SafeImage({ src, alt, priority, sizes, style, className, fallback, onFa
 }
 
 /** Their logo in a white tile - the whole tile disappears if the image fails (no empty box). */
-function Logo({ src, alt, variants }: { src: string; alt: string; variants: Variants }) {
+function Logo({ src, alt, variants, light }: { src: string; alt: string; variants: Variants; light?: boolean }) {
   const [ok, setOk] = useState(true);
   if (!ok) return null;
+  // a white logo (transparent background) goes on a dark tile so it doesn't vanish
   return (
-    <motion.div variants={variants} className="relative mb-3 h-14 w-14 overflow-hidden rounded-2xl bg-white shadow-lg ring-2 ring-white/70">
+    <motion.div variants={variants} className={`relative mb-3 h-14 w-14 overflow-hidden rounded-2xl shadow-lg ring-2 ring-white/70 ${light ? "bg-[#151515]" : "bg-white"}`}>
       <Image src={src} alt={alt} fill unoptimized sizes="56px" style={{ objectFit: "contain", padding: 6 }} onError={() => setOk(false)} />
     </motion.div>
   );
@@ -279,7 +280,7 @@ export function RestaurantApp({ doc, live, claimUrl }: { doc: RestaurantDoc; liv
                 )}
               </div>
               <motion.div className="absolute inset-x-0 bottom-0 p-5 text-white" variants={container} initial="hidden" animate="show">
-                {doc.logo?.url && <Logo src={doc.logo.url} alt={`${name} logo`} variants={child} />}
+                {doc.logo?.url && <Logo src={doc.logo.url} alt={`${name} logo`} variants={child} light={doc.logo.light} />}
                 <motion.h1 variants={child} className="text-[34px] leading-[1.02]" style={head}>{name}</motion.h1>
                 <motion.p variants={child} className="mt-1.5 text-[14px] text-white/85">
                   {[doc.business.cuisine, doc.business.area].filter(Boolean).join(" · ")}

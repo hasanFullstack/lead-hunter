@@ -29,6 +29,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "too many requests" }, { status: 429, headers: { "Retry-After": "600" } });
   }
   const names = await photoNames(demo.place_id);
+  if (!names[i]) console.warn(`[places] photo: Place Details returned ${names.length} photo(s) for ${slug}, asked for #${i}`);
   const uri = names[i] ? await photoUri(names[i], w) : null;
   if (!uri) return NextResponse.json({ error: "no photo" }, { status: 404 });
   const res = NextResponse.redirect(new URL(uri, req.url), 302);

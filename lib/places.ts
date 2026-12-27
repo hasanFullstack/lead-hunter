@@ -1,7 +1,6 @@
 import "server-only";
 import { promises as fs } from "fs";
 import path from "path";
-import { unstable_cache } from "next/cache";
 import type { LivePlace, LiveReview, HoursPeriod } from "./types";
 
 /**
@@ -45,6 +44,9 @@ type Raw = {
   }[];
 };
 
+/** Google endpoint; overridable only for local tests against a fake server. */
+const API = (process.env.PLACES_API_BASE || "https://places.googleapis.com").replace(/\/$/, "");
+
 export const isMock = () => process.env.PLACES_MOCK === "1" || !process.env.GOOGLE_PLACES_API_KEY;
 
 async function fetchRaw(placeId: string): Promise<Raw | null> {
@@ -57,7 +59,7 @@ async function fetchRaw(placeId: string): Promise<Raw | null> {
     }
   }
   try {
-    const res = await fetch(`https://places.googleapis.com/v1/places/${placeId}?languageCode=en`, {
+    const res = await fetch(`${API}/v1/places/${placeId}?languageCode=en`, {
       headers: { "X-Goog-Api-Key": process.env.GOOGLE_PLACES_API_KEY!, "X-Goog-FieldMask": FIELDS },
       next: { revalidate: REVALIDATE_S },
     });
@@ -66,7 +68,10 @@ async function fetchRaw(placeId: string): Promise<Raw | null> {
       console.warn(`[places] details ${res.status}: ${(await res.text()).slice(0, 300)}`);
       return null;
     }
-    return (await res.json()) as Raw;
+    const raw = (await res.json()) as Raw;
+    // one line per Details answer, so Vercel logs show whether Google sent photos/reviews at all
+    console.log(`[places] details ${res.status} ${placeId}: rating ${raw.rating ?? "-"}, ${raw.photos?.length ?? 0} photo(s), ${raw.reviews?.length ?? 0} review(s)`);
+    return raw;
   } catch (e) {
     console.warn(`[places] details request failed: ${(e as Error).message}`);
     return null;
@@ -119,24 +124,26 @@ export async function getLivePlace(placeId: string, slug: string, maxPhotos = 6,
  */
 export async function photoUri(name: string, width: number): Promise<string | null> {
   if (isMock()) return name.startsWith("mock:") ? `/api/photo/mock?f=${encodeURIComponent(name.slice(5))}` : null;
-  return cachedPhotoUri(name, width);
-}
-
-const cachedPhotoUri = unstable_cache(fetchPhotoUri, ["places-photo-uri"], { revalidate: PHOTO_REVALIDATE_S });
-
-async function fetchPhotoUri(name: string, width: number): Promise<string | null> {
+  if (!/^places\/[A-Za-z0-9_-]+\/photos\/[A-Za-z0-9_-]+$/.test(name)) {
+    console.warn(`[places] photo: unexpected photo name ${name.slice(0, 80)}`);
+    return null;
+  }
   try {
-    const res = await fetch(
-      `https://places.googleapis.com/v1/${name}/media?maxWidthPx=${width}&skipHttpRedirect=true&key=${process.env.GOOGLE_PLACES_API_KEY}`,
-      { cache: "no-store" },
-    );
+    // places/{place_id}/photos/{photo}/media, key in the header (same as Place Details),
+    // JSON answer instead of a redirect so we can hand the browser Google's own image URL.
+    const res = await fetch(`${API}/v1/${name}/media?maxWidthPx=${width}&maxHeightPx=${width}&skipHttpRedirect=true`, {
+      headers: { "X-Goog-Api-Key": process.env.GOOGLE_PLACES_API_KEY! },
+      next: { revalidate: PHOTO_REVALIDATE_S },
+    });
     if (!res.ok) {
       console.warn(`[places] photo ${res.status}: ${(await res.text()).slice(0, 300)}`);
       return null;
     }
     const j = (await res.json()) as { photoUri?: string };
+    console.log(`[places] photo ${res.status}: ${j.photoUri ? "photoUri ok" : "answer had no photoUri"}`);
     return j.photoUri || null;
-  } catch {
+  } catch (e) {
+    console.warn(`[places] photo request failed: ${(e as Error).message}`);
     return null;
   }
 }

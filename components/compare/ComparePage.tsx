@@ -166,7 +166,7 @@ export function ComparePage({
                 rel="noopener noreferrer"
                 className="mt-2 text-sm font-medium text-neutral-400 underline decoration-2 underline-offset-4 hover:text-white"
               >
-                Book a 15-minute call
+                Book a 20-minute call
               </a>
             )}
           </div>

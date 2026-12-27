@@ -21,9 +21,16 @@ import type { LivePlace, LiveReview, HoursPeriod } from "./types";
 export const REVALIDATE_S = 3600;
 /** Google's photo URLs are short-lived; reuse one for 10 minutes (same as the browser cache on /api/photo). */
 export const PHOTO_REVALIDATE_S = 600;
+/**
+ * Google photos + reviews: OFF until billing is enabled on the Google Cloud project
+ * (without billing, Place Details returns basic fields but never photos or reviews).
+ * To switch them back on: set GOOGLE_PLACES_PHOTOS_REVIEWS=1 in Vercel and redeploy -
+ * the field mask, the photo route and the page's photo/review sections all follow it.
+ */
+export const RICH = process.env.GOOGLE_PLACES_PHOTOS_REVIEWS === "1";
 const FIELDS = [
-  "rating", "userRatingCount", "priceLevel", "formattedAddress", "googleMapsUri",
-  "regularOpeningHours", "photos", "reviews",
+  "rating", "userRatingCount", "priceLevel", "formattedAddress", "googleMapsUri", "regularOpeningHours",
+  ...(RICH ? ["photos", "reviews"] : []),
 ].join(",");
 
 type Raw = {
@@ -70,7 +77,8 @@ async function fetchRaw(placeId: string): Promise<Raw | null> {
     }
     const raw = (await res.json()) as Raw;
     // one line per Details answer, so Vercel logs show whether Google sent photos/reviews at all
-    console.log(`[places] details ${res.status} ${placeId}: rating ${raw.rating ?? "-"}, ${raw.photos?.length ?? 0} photo(s), ${raw.reviews?.length ?? 0} review(s)`);
+    console.log(`[places] details ${res.status} ${placeId}: rating ${raw.rating ?? "-"}, ` +
+      (RICH ? `${raw.photos?.length ?? 0} photo(s), ${raw.reviews?.length ?? 0} review(s)` : "photos/reviews off (GOOGLE_PLACES_PHOTOS_REVIEWS)"));
     return raw;
   } catch (e) {
     console.warn(`[places] details request failed: ${(e as Error).message}`);
@@ -87,6 +95,10 @@ export async function photoNames(placeId: string): Promise<string[]> {
 export async function getLivePlace(placeId: string, slug: string, maxPhotos = 6, maxReviews = 3): Promise<LivePlace | null> {
   const raw = await fetchRaw(placeId);
   if (!raw) return null;
+  if (!RICH) {
+    raw.photos = []; // off until billing is on - the page shows its designed tile and no review section
+    raw.reviews = [];
+  }
   const reviews: LiveReview[] = (raw.reviews || [])
     .filter((r) => (r.rating || 0) >= 4 && (r.text?.text || "").trim().length >= 30)
     .slice(0, maxReviews)
@@ -123,6 +135,7 @@ export async function getLivePlace(placeId: string, slug: string, maxPhotos = 6,
  * demo, each photo costs at most one Google call per 10 minutes.
  */
 export async function photoUri(name: string, width: number): Promise<string | null> {
+  if (!RICH) return null;
   if (isMock()) return name.startsWith("mock:") ? `/api/photo/mock?f=${encodeURIComponent(name.slice(5))}` : null;
   if (!/^places\/[A-Za-z0-9_-]+\/photos\/[A-Za-z0-9_-]+$/.test(name)) {
     console.warn(`[places] photo: unexpected photo name ${name.slice(0, 80)}`);

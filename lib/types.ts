@@ -134,6 +134,8 @@ export interface RestaurantDoc {
   agency: DemoAgency;
   pricing: { currency: string; claim_price: number | null };
   max_photos: number;
+  /** Menu pictures: illustrated dish icons (default) or licensed sample stock photos (lib/stockPhotos.ts). */
+  menu_images?: "icons" | "stock";
   max_reviews: number;
   generated_at: string;
 }

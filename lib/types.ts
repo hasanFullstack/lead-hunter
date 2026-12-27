@@ -106,6 +106,8 @@ export interface MenuItem {
   name: string;
   description: string;
   price: string | null;
+  /** True when the price is a typical sample price (sample menus only), not theirs. */
+  price_sample?: boolean;
 }
 
 export interface MenuCategory {
@@ -126,7 +128,8 @@ export interface RestaurantDoc {
   business: { name: string; cuisine: string; area: string; city: string; timezone: string; current_website: string; whatsapp?: string | null };
   branches?: { name: string; area: string; maps: string; current: boolean }[];
   labels?: DemoLabels;
-  logo: { url: string; source: string; light?: boolean } | null;
+  /** data: the logo resized and stored with the demo (data URI), so it never loads from their server. */
+  logo: { url: string; source: string; light?: boolean; data?: string | null } | null;
   website_photos: string[];
   menu: { source: string; source_url: string | null; is_sample: boolean; categories: MenuCategory[] };
   featured: (MenuItem & { category: string }) | null;
@@ -153,6 +156,8 @@ export interface DemoLabels {
   message_intro?: string;
   toast?: string;
   sample_note?: string;
+  /** Shown instead of sample_note when the menu came from their own website. */
+  real_menu_note?: string;
   owner_title?: string;
   owner_points?: [string, string][];
 }

@@ -31,7 +31,8 @@ const DEFAULT_LABELS: Required<DemoLabels> = {
   cta: "Order on WhatsApp",
   message_intro: "I'd like to order:",
   toast: "In your live version this goes straight to your WhatsApp",
-  sample_note: "Sample menu - your real menu, prices and photos go here.",
+  sample_note: "Sample menu and sample prices - your real menu, prices and photos go here.",
+  real_menu_note: "Menu from your website",
   owner_title: "This could be {name}'s own ordering site.",
   owner_points: [
     ["Your own ordering", "0% commission - orders come to you, not an app"],
@@ -99,7 +100,8 @@ export function RestaurantApp({ doc, live, claimUrl, demoUrl, ndtWhatsapp }: { d
     [cats, cuisine, beauty],
   );
   const photos = live?.photos || [];
-  const featurePhoto = photos[1]?.src ? `${photos[1].src}&w=800` : doc.website_photos?.[0] || null;
+  // dish cards only ever show the dish icon (or a licensed sample food photo): website and Google
+  // photos can be interiors, staff or logos, so they never go on a dish
   const gallery = photos.slice(2);
   const ownerTitle = L.owner_title.replace("{name}", name);
   const claimHref = ndtWhatsapp
@@ -218,7 +220,7 @@ export function RestaurantApp({ doc, live, claimUrl, demoUrl, ndtWhatsapp }: { d
   const modeLabel = MODES.find((x) => x.id === mode)!.label;
   const orderText = useMemo(() => {
     const body = lines.map((l) => `${l.qty} x ${l.item!.name}${l.unit != null ? ` (${fmtMoney(l.unit * l.qty, currency)})` : ""}`).join("\n");
-    return `Hi ${name}, ${L.message_intro}\n${body}\n\n${modeLabel}${mode === "dinein" ? " - table 12" : ""}${total != null ? `\nTotal: ${fmtMoney(total, currency)}` : ""}`;
+    return `Sample order from the ${name} demo:\n${L.message_intro}\n${body}\n\n${modeLabel}${mode === "dinein" ? " - table 12" : ""}${total != null ? `\nTotal: ${fmtMoney(total, currency)}` : ""}`;
   }, [lines, mode, modeLabel, name, total, currency, L.message_intro]);
 
   const vars = {
@@ -262,7 +264,7 @@ export function RestaurantApp({ doc, live, claimUrl, demoUrl, ndtWhatsapp }: { d
                   </a>
                 </div>
                 <div className="absolute inset-x-0 bottom-0 p-5 pb-8">
-                  {doc.logo?.url && <Logo src={doc.logo.url} alt={`${name} logo`} light={doc.logo.light} />}
+                  {(doc.logo?.data || doc.logo?.url) && <Logo src={(doc.logo!.data || doc.logo!.url)!} alt={`${name} logo`} light={doc.logo!.light} />}
                   <h1 className="text-[34px] leading-[1.04]" style={head}>
                     {name.split(" ").map((w, i) => (
                       <span key={i} className="ndt-word inline-block" style={{ animationDelay: `${0.08 + i * 0.07}s` }}>{w}&nbsp;</span>
@@ -333,8 +335,8 @@ export function RestaurantApp({ doc, live, claimUrl, demoUrl, ndtWhatsapp }: { d
                     <section className="ndt-in px-4 pt-5" style={{ animationDelay: "0.28s" }}>
                       <div className="overflow-hidden rounded-[20px]" style={{ background: "var(--surface)", boxShadow: cardShadow, border: "1px solid var(--line)" }}>
                         <button className="relative block h-40 w-full overflow-hidden text-left" style={{ background: "var(--tile)" }} onClick={() => key && setSheet({ key, item: cats[ci].items[ii], category: cats[ci].name })} aria-label={`${doc.featured.name} details`}>
-                          {featurePhoto ? (
-                            <SafeImage src={featurePhoto} alt={doc.featured.name} sizes="(min-width: 1024px) 360px, 92vw" fallback={<DishIcon name={icon} className="ndt-bob absolute left-1/2 top-1/2 h-28 w-28 -translate-x-1/2 -translate-y-1/2" />} />
+                          {useStock && STOCK_PHOTOS[icon] ? (
+                            <SafeImage src={STOCK_PHOTOS[icon]!.src} alt="" sizes="(min-width: 1024px) 360px, 92vw" fallback={<DishIcon name={icon} className="ndt-bob absolute left-1/2 top-1/2 h-28 w-28 -translate-x-1/2 -translate-y-1/2" />} />
                           ) : (
                             <DishIcon name={icon} className="ndt-bob absolute left-1/2 top-1/2 h-28 w-28 -translate-x-1/2 -translate-y-1/2" />
                           )}
@@ -344,7 +346,7 @@ export function RestaurantApp({ doc, live, claimUrl, demoUrl, ndtWhatsapp }: { d
                           <div className="min-w-0">
                             <h2 className="text-[19px] leading-tight" style={head}>{doc.featured.name}</h2>
                             {doc.featured.description && <p className="mt-1 line-clamp-2 text-[13px]" style={{ color: "var(--muted)" }}>{doc.featured.description}</p>}
-                            <p className="mt-1.5 text-[14px] font-bold" style={{ color: doc.featured.price ? priceColor : "var(--muted)" }}>{doc.featured.price || `${currency} --`}</p>
+                            <p className="mt-1.5 text-[14px] font-bold" style={{ color: doc.featured.price ? priceColor : "var(--muted)" }}>{doc.featured.price || ""}</p>
                           </div>
                           {key && <AddControl qty={cart[key] || 0} accent={accent} ink={accentText} label={doc.featured.name} addWord={L.add} onChange={(q, el) => addFrom(key, q, icon, el)} />}
                         </div>
@@ -371,11 +373,9 @@ export function RestaurantApp({ doc, live, claimUrl, demoUrl, ndtWhatsapp }: { d
                         </nav>
                       </LayoutGroup>
                     </div>
-                    {doc.menu.is_sample && (
-                      <p className="mx-4 mt-4 flex items-center gap-2 rounded-[12px] px-3 py-2 text-[12px]" style={{ background: "var(--surface2)", color: "var(--muted)" }}>
-                        <Sparkles className="h-3.5 w-3.5 shrink-0" style={{ color: accentText }} aria-hidden /> {L.sample_note}
-                      </p>
-                    )}
+                    <p className="mx-4 mt-4 flex items-center gap-2 rounded-[12px] px-3 py-2 text-[12px]" style={{ background: "var(--surface2)", color: "var(--muted)" }}>
+                      <Sparkles className="h-3.5 w-3.5 shrink-0" style={{ color: accentText }} aria-hidden /> {doc.menu.is_sample ? L.sample_note : L.real_menu_note}
+                    </p>
                     {cats.map((c, ci) => (
                       <section key={c.name + ci} data-idx={ci} ref={(el) => { sectionRefs.current[ci] = el; }} className="px-4 pt-6" aria-labelledby={`cat-${ci}`}>
                         <h3 id={`cat-${ci}`} className="mb-3 text-[19px]" style={head}>{c.name}</h3>
@@ -407,7 +407,7 @@ export function RestaurantApp({ doc, live, claimUrl, demoUrl, ndtWhatsapp }: { d
                                     {item.description && <span className="mt-1 line-clamp-2 block text-[12px] leading-snug" style={{ color: "var(--muted)" }}>{item.description}</span>}
                                   </button>
                                   <div className="mt-auto flex items-center justify-between gap-1 pt-2.5">
-                                    <span className="text-[13px] font-bold" style={{ color: item.price ? priceColor : "var(--muted)" }}>{item.price || `${currency} --`}</span>
+                                    <span className="text-[13px] font-bold" style={{ color: item.price ? priceColor : "var(--muted)" }}>{item.price || ""}</span>
                                     <AddControl compact qty={cart[key] || 0} accent={accent} ink={accentText} label={item.name} addWord={L.add} onChange={(q, el) => addFrom(key, q, icon, el)} />
                                   </div>
                                 </div>
@@ -600,7 +600,7 @@ export function RestaurantApp({ doc, live, claimUrl, demoUrl, ndtWhatsapp }: { d
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[14px] font-semibold">{l.item!.name}</span>
-                        <span className="text-[12.5px]" style={{ color: "var(--muted)" }}>{l.unit != null ? fmtMoney(l.unit * l.qty, currency) : `${currency} --`}</span>
+                        <span className="text-[12.5px]" style={{ color: "var(--muted)" }}>{l.unit != null ? fmtMoney(l.unit * l.qty, currency) : ""}</span>
                       </span>
                       <AddControl compact qty={l.qty} accent={accent} ink={accentText} onChange={(q) => setQty(l.key, q)} label={l.item!.name} addWord={L.add} />
                     </li>
@@ -806,7 +806,7 @@ function ItemSheetBody({ item, category, icon, head, accent, priceColor, currenc
       <p className="text-[12px] font-bold uppercase tracking-wider" style={{ color: "var(--muted)" }}>{category}</p>
       <h2 className="mt-1 text-[24px] leading-tight" style={head}>{item.name}</h2>
       {item.description && <p className="mt-2 text-[14px] leading-relaxed" style={{ color: "var(--muted)" }}>{item.description}</p>}
-      <p className="mt-3 text-[17px] font-bold" style={{ color: item.price ? priceColor : "var(--muted)" }}>{item.price || `${currency} --`}</p>
+      <p className="mt-3 text-[17px] font-bold" style={{ color: item.price ? priceColor : "var(--muted)" }}>{item.price || ""}</p>
       <div className="mt-6 flex items-center gap-3">
         <div className="flex items-center rounded-full" style={{ background: "var(--surface2)" }}>
           <button onClick={() => setQ(Math.max(1, q - 1))} className="flex h-11 w-11 items-center justify-center" aria-label="Fewer"><Minus className="h-4 w-4" aria-hidden /></button>

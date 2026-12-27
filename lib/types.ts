@@ -94,3 +94,90 @@ export interface DemoDocument {
    *  absent until that's been run for this demo. */
   screenshots?: DemoScreenshots;
 }
+
+// ---------------------------------------------------------------------------
+// Restaurant demos (template "restaurant"), built by leads/build_restaurant_demos.py.
+// Only the restaurant's OWN data is stored here. Rating, hours, address, photos
+// and reviews come live from Google Places by place_id when the page is viewed
+// (Google's terms don't allow storing them) - see lib/places.ts.
+// ---------------------------------------------------------------------------
+
+export interface MenuItem {
+  name: string;
+  description: string;
+  price: string | null;
+}
+
+export interface MenuCategory {
+  name: string;
+  items: MenuItem[];
+}
+
+export type RestaurantThemeName = "street_grill" | "cafe" | "levantine" | "desi" | "beauty";
+
+export interface RestaurantDoc {
+  slug: string;
+  place_id: string;
+  status: string;
+  template: "restaurant";
+  country: string;
+  industry: string;
+  theme: { name: RestaurantThemeName; primary: string; accent: string; accent_source: string };
+  business: { name: string; cuisine: string; area: string; city: string; timezone: string; current_website: string; whatsapp?: string | null };
+  branches?: { name: string; area: string; maps: string; current: boolean }[];
+  labels?: DemoLabels;
+  logo: { url: string; source: string } | null;
+  website_photos: string[];
+  menu: { source: string; source_url: string | null; is_sample: boolean; categories: MenuCategory[] };
+  featured: (MenuItem & { category: string }) | null;
+  sources: Record<string, string>;
+  agency: DemoAgency;
+  pricing: { currency: string; claim_price: number | null };
+  max_photos: number;
+  max_reviews: number;
+  generated_at: string;
+}
+
+/** Industry wording from the profile (restaurants: "Order on WhatsApp"; salons: "Book on WhatsApp" ...). */
+export interface DemoLabels {
+  modes?: { id: string; label: string; icon: string; note: string }[];
+  menu_title?: string;
+  item_word?: string;
+  add?: string;
+  add_to_cart?: string;
+  cart_title?: string;
+  view_cart?: string;
+  cta?: string;
+  message_intro?: string;
+  toast?: string;
+  sample_note?: string;
+  owner_title?: string;
+  owner_points?: [string, string][];
+}
+
+/** Google Place data fetched live at view time (never stored). */
+export interface LivePlace {
+  rating: number | null;
+  reviewCount: number | null;
+  priceLevel: string | null;
+  address: string | null;
+  mapsUri: string | null;
+  hours: { weekdayText: string[]; periods: HoursPeriod[] } | null;
+  photos: { src: string; author: string | null; authorUri: string | null }[];
+  reviews: LiveReview[];
+}
+
+export interface HoursPeriod {
+  open: { day: number; hour: number; minute: number };
+  close?: { day: number; hour: number; minute: number };
+}
+
+export interface LiveReview {
+  author: string;
+  authorUri: string | null;
+  authorPhoto: string | null;
+  rating: number;
+  text: string;
+  when: string | null;
+  reviewUri: string | null;
+}

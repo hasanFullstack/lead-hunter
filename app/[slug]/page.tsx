@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDemo } from "@/lib/demo";
 import { getTemplateComponent } from "@/components/templates/registry";
+import { RestaurantTemplate } from "@/components/templates/restaurant/RestaurantTemplate";
+import type { RestaurantDoc } from "@/lib/types";
 
 export const revalidate = 60;
 
@@ -19,6 +21,15 @@ export async function generateMetadata({
     return { title: "Not found" };
   }
 
+  if ((demo as unknown as { template?: string }).template === "restaurant") {
+    const r = demo as unknown as RestaurantDoc;
+    return {
+      title: `${r.business.name} · Order online`,
+      description: [r.business.cuisine, r.business.area].filter(Boolean).join(" in ") + ". A concept ordering site by Netdevtech.",
+      robots: { index: false, follow: false },
+    };
+  }
+
   return {
     title: demo.copy.meta_title,
     description: demo.copy.meta_description,
@@ -34,6 +45,10 @@ export default async function DemoPage({ params, searchParams }: PageProps) {
 
   if (!demo) {
     notFound();
+  }
+
+  if ((demo as unknown as { template?: string }).template === "restaurant") {
+    return <RestaurantTemplate doc={demo as unknown as RestaurantDoc} />;
   }
 
   const Template = getTemplateComponent(demo.template);

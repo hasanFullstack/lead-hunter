@@ -22,3 +22,9 @@ next-env.d.ts
 
 # logs
 npm-debug.log*
+
+# local demo fixtures (real restaurant data + mock Google data for testing - not for the repo)
+/data/places-mock/
+/data/demos/*.json
+!/data/demos/sample-plumbing-logan.json
+/qa-report/

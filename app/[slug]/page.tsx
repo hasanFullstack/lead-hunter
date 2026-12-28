@@ -4,6 +4,7 @@ import { getDemo } from "@/lib/demo";
 import { getTemplateComponent } from "@/components/templates/registry";
 import { RestaurantTemplate } from "@/components/templates/restaurant/RestaurantTemplate";
 import type { RestaurantDoc } from "@/lib/types";
+import { getSiteBaseUrl } from "@/lib/site";
 
 export const revalidate = 60;
 
@@ -23,10 +24,16 @@ export async function generateMetadata({
 
   if ((demo as unknown as { template?: string }).template === "restaurant") {
     const r = demo as unknown as RestaurantDoc;
+    // link previews (WhatsApp, email, Instagram): og:image comes from ./opengraph-image.tsx
+    const ogTitle = `${r.business.name} – your own ordering site`;
+    const ogDescription = "0% commission orders straight to your WhatsApp. Concept by Netdevtech.";
     return {
+      metadataBase: new URL(getSiteBaseUrl()),
       title: `${r.business.name} · Order online`,
       description: [r.business.cuisine, r.business.area].filter(Boolean).join(" in ") + ". A concept ordering site by Netdevtech.",
       robots: { index: false, follow: false },
+      openGraph: { title: ogTitle, description: ogDescription, type: "website", url: `/${r.slug}`, siteName: "Netdevtech" },
+      twitter: { card: "summary_large_image", title: ogTitle, description: ogDescription },
     };
   }
 

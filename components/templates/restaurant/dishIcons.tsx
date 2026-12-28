@@ -136,6 +136,22 @@ export function heroIcons(cuisine: string, items: { name: string; category: stri
   return seen.slice(0, 4);
 }
 
+/** The icon as a standalone SVG string (for the link-preview image, which renders plain images). */
+export function dishIconSvg(name: string): string {
+  const attr = (k: string) => k.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
+  const walk = (node: unknown): string => {
+    if (node == null || node === false) return "";
+    if (Array.isArray(node)) return node.map(walk).join("");
+    if (typeof node === "string" || typeof node === "number") return String(node);
+    const el = node as { type: unknown; props: Record<string, unknown> };
+    if (typeof el.type === "function") return walk((el.type as (p: unknown) => unknown)(el.props));
+    const { children, ...rest } = el.props || {};
+    const attrs = Object.entries(rest).map(([k, v]) => ` ${attr(k)}="${String(v).replace(/"/g, "&quot;")}"`).join("");
+    return `<${el.type as string}${attrs}>${walk(children)}</${el.type as string}>`;
+  };
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">${walk((ICONS[name] || ICONS.plate)())}</svg>`;
+}
+
 export function DishIcon({ name, className, title }: { name: string; className?: string; title?: string }) {
   const draw = ICONS[name] || ICONS.plate;
   return (

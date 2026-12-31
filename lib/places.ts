@@ -2,14 +2,18 @@ import "server-only";
 import { promises as fs } from "fs";
 import path from "path";
 import type { LivePlace, LiveReview, HoursPeriod } from "./types";
+import { getDb } from "./mongodb";
 
 /**
  * Live Google Place data for a demo page, fetched by place_id at view time.
  *
- * Google Maps Platform terms: photo names "cannot be cached ... and can
- * expire", reviews and other Place content may not be stored, place IDs may.
- * So nothing from here is saved anywhere: the page fetches it (Next caches the
- * response for at most REVALIDATE_S), photos are served by redirecting the
+ * Google Maps Platform terms: only place IDs may be stored (and lat/lng for 30 days);
+ * no caching period is granted for rating, review count or hours. So nothing from
+ * here is kept longer than REVALIDATE_S (1 hour): one shared short-lived copy per
+ * place in Mongo ("places_cache", deleted by a TTL index when the hour is up, never
+ * served after that). Every real Place Details call is counted per Google quota day
+ * ("places_usage"); at DETAILS_DAILY_CAP (90 of Google's 100) no further call is
+ * made and the page simply shows no rating/hours badge. Photos are served by redirecting the
  * browser to Google's own short-lived image URL (app/api/photo), and every
  * photo/review is shown with its author attribution and a Google Maps credit.
  *
@@ -54,6 +58,36 @@ type Raw = {
 /** Google endpoint; overridable only for local tests against a fake server. */
 const API = (process.env.PLACES_API_BASE || "https://places.googleapis.com").replace(/\/$/, "");
 
+/** Our stop line for Place Details per Google quota day (Google's cap is 100). */
+export const DETAILS_DAILY_CAP = Number(process.env.PLACES_DETAILS_DAILY_CAP || 90);
+
+/** Google's quota day runs midnight to midnight Pacific time. */
+function quotaDay(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+}
+
+type CacheDoc = { _id: string; raw: Raw; fetchedAt: Date; expires: Date };
+type UsageDoc = { _id: string; n: number; expires: Date };
+let indexesReady = false;
+const inflight = new Map<string, Promise<Raw | null>>();
+
+/** Takes one Place Details call from today's budget. false = budget used up (or counter unreachable). */
+async function takeDetailsBudget(db: NonNullable<Awaited<ReturnType<typeof getDb>>>): Promise<boolean> {
+  const day = quotaDay();
+  try {
+    const doc = await db.collection<UsageDoc>("places_usage").findOneAndUpdate(
+      { _id: `details:${day}`, n: { $lt: DETAILS_DAILY_CAP } },
+      { $inc: { n: 1 }, $setOnInsert: { expires: new Date(Date.now() + 3 * 86400e3) } },
+      { upsert: true, returnDocument: "after" },
+    );
+    return !!doc;
+  } catch (e) {
+    // duplicate key on upsert = today's counter exists and is already at the cap
+    if ((e as { code?: number }).code !== 11000) console.warn(`[places] usage counter failed: ${(e as Error).message}`);
+    return false;
+  }
+}
+
 export const isMock = () => process.env.PLACES_MOCK === "1" || !process.env.GOOGLE_PLACES_API_KEY;
 
 async function fetchRaw(placeId: string): Promise<Raw | null> {
@@ -65,10 +99,48 @@ async function fetchRaw(placeId: string): Promise<Raw | null> {
       return null;
     }
   }
+  // One request per place at a time on this instance (the page and its preview image render together).
+  const running = inflight.get(placeId);
+  if (running) return running;
+  const p = cachedOrFetch(placeId).finally(() => inflight.delete(placeId));
+  inflight.set(placeId, p);
+  return p;
+}
+
+async function cachedOrFetch(placeId: string): Promise<Raw | null> {
+  const db = await getDb().catch(() => null);
+  if (!db) return fetchGoogle(placeId, true); // no Mongo (local): Next's own 1-hour fetch cache, no counter
+  const cache = db.collection<CacheDoc>("places_cache");
+  try {
+    if (!indexesReady) {
+      await cache.createIndex({ expires: 1 }, { expireAfterSeconds: 0 });
+      await db.collection<UsageDoc>("places_usage").createIndex({ expires: 1 }, { expireAfterSeconds: 0 });
+      indexesReady = true;
+    }
+    const hit = await cache.findOne({ _id: placeId, expires: { $gt: new Date() } });
+    if (hit) return hit.raw;
+  } catch (e) {
+    console.warn(`[places] cache read failed: ${(e as Error).message}`);
+  }
+  if (!(await takeDetailsBudget(db))) {
+    console.warn(`[places] details skipped for ${placeId}: today's budget (${DETAILS_DAILY_CAP}) is used - rating/hours hidden`);
+    return null;
+  }
+  const raw = await fetchGoogle(placeId, false);
+  if (raw) {
+    const now = new Date();
+    await cache
+      .updateOne({ _id: placeId }, { $set: { raw, fetchedAt: now, expires: new Date(now.getTime() + REVALIDATE_S * 1000) } }, { upsert: true })
+      .catch((e) => console.warn(`[places] cache write failed: ${(e as Error).message}`));
+  }
+  return raw;
+}
+
+async function fetchGoogle(placeId: string, nextCache: boolean): Promise<Raw | null> {
   try {
     const res = await fetch(`${API}/v1/places/${placeId}?languageCode=en`, {
       headers: { "X-Goog-Api-Key": process.env.GOOGLE_PLACES_API_KEY!, "X-Goog-FieldMask": FIELDS },
-      next: { revalidate: REVALIDATE_S },
+      ...(nextCache ? { next: { revalidate: REVALIDATE_S } } : { cache: "no-store" as const }),
     });
     if (!res.ok) {
       // shows in Vercel > Logs: 403 = key restriction / API not enabled, 429 = daily cap reached
